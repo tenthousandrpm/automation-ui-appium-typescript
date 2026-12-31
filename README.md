@@ -65,10 +65,14 @@ To run the tests yourself, you need an Android emulator (or a device) and a debu
 ### Setup
 
 ```bash
+git clone --filter=blob:none https://github.com/tenthousandrpm/automation-ui-appium-typescript.git
+cd automation-ui-appium-typescript
 ./scripts/setup.sh
 ```
 
-It installs the dependencies, creates `.env` (the defaults work for a local emulator) and downloads the app to `app/`. Then it checks the prerequisites above and whether a device or emulator is running, and says how to fix whatever is missing. You can run it again at any time: it keeps your `.env` and APK.
+`--filter=blob:none` keeps the download to about 2 MB. Without it, Git also fetches about 86 MB of `node_modules` that was committed by mistake early on and is still in the history of `main`. You still get every commit; Git downloads old file versions when you need them.
+
+The setup script installs the dependencies, creates `.env` (the defaults work for a local emulator) and downloads the app to `app/`. Then it checks the prerequisites above and whether a device or emulator is running, and says how to fix whatever is missing. You can run it again at any time: it keeps your `.env` and APK.
 
 The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. To replace the APK you have with that one, run `npm run apk:download`.
 
@@ -119,7 +123,7 @@ build-apk workflow                        smoke / regression workflows
 - **Regression + E2E** run on PRs to `main`. The `regression` check is required before merging.
 - The APK download uses a fine-grained token (`CHEFPLANNER_ARTIFACTS_TOKEN`) with read access to chefplanner's Actions, because the default `GITHUB_TOKEN` can't read another repo's artifacts. Artifacts expire after 7 days.
 - If CI can't get the newest build (none left, or a PR from a fork, which has no token), it tests the public APK instead. The "Download ChefPlanner APK" step says which build it used.
-- Each run's report goes to `reports/<suite>-<run>/` on the `gh-pages` branch, and the index lists the last 10 runs.
+- Each run's report goes to `reports/<suite>-<run>/` on the `gh-pages` branch, and the index lists the last 10 runs. Each publish replaces the branch's only commit, so old reports don't pile up in the repo.
 
 ## Design decisions
 

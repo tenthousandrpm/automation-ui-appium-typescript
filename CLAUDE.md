@@ -12,7 +12,7 @@ Spanish domain nouns, English verbs (e.g. `addIngredient`, `ProveedoresScreen`).
 - Report: `npm run report`
 
 Running tests needs a booted emulator (`emulator-5554`), the APK at `app/chefplanner-debug.apk`
-(gitignored), and `ANDROID_HOME`. WDIO starts Appium itself, so never start another on port 4723.
+(gitignored; `npm run apk:download` gets the public one), and `ANDROID_HOME`. WDIO starts Appium itself, so never start another on port 4723.
 Tests can't run while Appium Inspector is connected. If you couldn't run the tests, say so; don't claim a change works.
 
 ## Architecture

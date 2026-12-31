@@ -53,17 +53,19 @@ Test data is built with builders (`buildBackup`, `buildIngredient`, `buildSuppli
 ### Prerequisites
 
 - **Node.js 22** (`nvm use` picks it up from `.nvmrc`)
-- **Android SDK** with `platform-tools` and an emulator image. Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
+- **Android SDK** with `platform-tools` and an emulator image with API 33 or newer (the app's minimum). Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
 - **A Java runtime**, only needed to generate the Allure report
-- **A ChefPlanner debug APK.** Download the latest `chefplanner-debug.apk` artifact from the chefplanner repo's `build-apk` workflow, or build it there with `./gradlew assembleDebug`. It has to be a *debug* build, because exporting backups reads the app's private storage with `adb run-as`, which Android only allows on debuggable apps.
+- **The ChefPlanner debug APK.** The app's source is private, but the APK is public: `npm run apk:download` in the setup below fetches it, no GitHub login needed. The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. You can also download it from that page and save it as `app/chefplanner-debug.apk`.
 
 ### Setup
 
 ```bash
 npm ci
-cp .env.example .env                     # defaults work for a local emulator
-cp <path-to>/chefplanner-debug.apk app/  # app/ is gitignored
+cp .env.example .env    # defaults work for a local emulator
+npm run apk:download    # saves the public APK to app/ (gitignored)
 ```
+
+To test your own build of the app, copy it to `app/chefplanner-debug.apk` instead. It has to be a *debug* build, because exporting backups reads the app's private storage with `adb run-as`, which Android only allows on debuggable apps.
 
 ### Run
 
@@ -94,7 +96,7 @@ Test IDs are numbered per suite (`[S01]`, `[R01]`, `[E01]`) and every test carri
 
 ## CI and the ChefPlanner app
 
-The app and its tests live in separate repos. The APK moves between them as a CI artifact:
+The app and its tests live in separate repos. CI tests the newest build of the app, which moves between them as a CI artifact:
 
 ```
 chefplanner (private)                     automation-ui-appium-typescript
@@ -108,7 +110,8 @@ build-apk workflow                        smoke / regression workflows
 
 - **Smoke** runs on every push to `main` and on every PR.
 - **Regression + E2E** run on PRs to `main`. The `regression` check is required before merging.
-- The APK download uses a fine-grained token (`CHEFPLANNER_ARTIFACTS_TOKEN`) with read access to chefplanner's Actions, because the default `GITHUB_TOKEN` can't read another repo's artifacts. Artifacts expire after 7 days. If none is left, the workflow fails with a message to re-run `build-apk`.
+- The APK download uses a fine-grained token (`CHEFPLANNER_ARTIFACTS_TOKEN`) with read access to chefplanner's Actions, because the default `GITHUB_TOKEN` can't read another repo's artifacts. Artifacts expire after 7 days.
+- If CI can't get the newest build (none left, or a PR from a fork, which has no token), it tests the public APK instead. The "Download ChefPlanner APK" step says which build it used.
 - Each run's report goes to `reports/<suite>-<run>/` on the `gh-pages` branch, and the index lists the last 10 runs.
 
 ## Design decisions

@@ -8,6 +8,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 
+# Same default as src/config/environment.ts
 DEFAULT_APK=app/chefplanner-debug.apk
 problems=0
 report=''
@@ -25,13 +26,14 @@ wanted_node=$(tr -dc '0-9' < .nvmrc)
 node_version=$(node --version 2>/dev/null)
 node_major=${node_version#v}
 node_major=${node_major%%.*}
+node_fix="Install Node.js $wanted_node (with nvm: nvm install), then run this again to install the dependencies"
 
 if [ -z "$node_version" ]; then
   problem "Node.js isn't installed" \
-    "Install Node.js $wanted_node (with nvm: nvm install), then run this again to install the dependencies"
+    "$node_fix"
 elif [ "$node_major" -lt "$wanted_node" ]; then
   problem "Node.js $node_version is too old" \
-    "Install Node.js $wanted_node (with nvm: nvm install), then run this again to install the dependencies"
+    "$node_fix"
 else
   if [ "$node_major" -eq "$wanted_node" ]; then
     ok "Node.js $node_version"
@@ -39,8 +41,11 @@ else
     ok "Node.js $node_version (CI uses $wanted_node; if something odd happens, try that)"
   fi
 
-  echo "Installing dependencies..."
-  if npm ci --no-audit --no-fund; then
+  # npm writes this file when it finishes installing. Without the check, running setup again
+  # just to look for a device would delete node_modules, even under a running test.
+  if [ node_modules/.package-lock.json -nt package-lock.json ]; then
+    ok "Dependencies already installed"
+  elif echo "Installing dependencies..." && npm ci --no-audit --no-fund; then
     ok "Dependencies installed"
   else
     problem "npm ci failed" "See its output above, then run this again"
@@ -91,7 +96,7 @@ if { [ -n "${JAVA_HOME:-}" ] && "$JAVA_HOME/bin/java" -version >/dev/null 2>&1; 
   java -version >/dev/null 2>&1; then
   ok "Java"
 else
-  problem "Java isn't installed" "Install a JDK, version 17 or newer, and make sure 'java -version' works"
+  problem "Java isn't installed" "Install a Java runtime, and make sure 'java -version' works"
 fi
 
 # Same default as wdio.conf.ts
@@ -100,7 +105,7 @@ adb="$sdk/platform-tools/adb"
 
 if [ ! -d "$sdk" ]; then
   problem "There's no Android SDK at $sdk" \
-    "Install Android Studio, or set ANDROID_HOME if your SDK is elsewhere (on macOS it's usually ~/Library/Android/sdk)"
+    "Install Android Studio, or set ANDROID_HOME if your SDK is elsewhere (on macOS it's usually $HOME/Library/Android/sdk)"
 else
   ok "Android SDK at $sdk"
   if [ ! -x "$adb" ]; then
@@ -115,7 +120,9 @@ fi
 
 # --- Device or emulator ---
 
+# Same default as src/config/environment.ts
 device=$(setting DEVICE_NAME emulator-5554)
+min_api=33 # the app's minSdk
 
 if [ ! -x "$adb" ]; then
   problem "Couldn't check for a device or emulator, because adb is missing" \
@@ -123,17 +130,32 @@ if [ ! -x "$adb" ]; then
 else
   devices=$("$adb" devices | awk 'NR > 1 && NF >= 2 { print $1, $2 }')
   state=$(awk -v d="$device" '$1 == d { print $2 }' <<< "$devices")
-  other=$(awk '$2 == "device" { print $1; exit }' <<< "$devices")
+  first=$(awk '$2 == "device" { print $1; exit }' <<< "$devices")
 
   if [ "$state" = unauthorized ]; then
     problem "$device hasn't authorized this computer" "Unlock it and accept the USB debugging prompt"
   elif [ "$state" = device ] &&
     [ "$("$adb" -s "$device" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
-    ok "$device is running"
+    api=$("$adb" -s "$device" shell getprop ro.build.version.sdk 2>/dev/null | tr -dc '0-9')
+    if [ "${api:-0}" -lt "$min_api" ]; then
+      problem "$device has Android API ${api:-unknown}, and the app needs $min_api or newer" \
+        "Use a newer emulator or device"
+    elif [ "$first" != "$device" ]; then
+      # Appium takes the first device adb lists; DEVICE_NAME only decides where data is cleared.
+      problem "$first is connected too, and Appium would use it instead of $device" \
+        "Disconnect or close $first"
+    else
+      ok "$device is running (API $api)"
+    fi
+  elif [ "$state" = no ]; then # "no permissions (...)"
+    problem "adb has no permission to use $device" \
+      "Set up its udev rules: https://developer.android.com/studio/run/device#setting-up"
+  elif [ "$state" = offline ]; then
+    problem "$device is offline" "If it's booting, wait. Otherwise restart it, or reconnect its cable"
   elif [ -n "$state" ]; then
     problem "$device is connected but not ready" "Wait until it finishes booting"
-  elif [ -n "$other" ]; then
-    problem "$device isn't running, but $other is" "To use $other, set DEVICE_NAME=$other in .env"
+  elif [ -n "$first" ]; then
+    problem "$device isn't running, but $first is" "To use $first, set DEVICE_NAME=$first in .env"
   else
     avd=$("$sdk/emulator/emulator" -list-avds 2>/dev/null | grep -v '^INFO' | head -n 1)
     if [ -n "$avd" ]; then
@@ -141,7 +163,7 @@ else
         "Start one: $sdk/emulator/emulator -avd $avd -no-snapshot-save &"
     else
       problem "No device or emulator is running" \
-        "Create an emulator with API 33 or newer in Android Studio's Device Manager, and start it"
+        "Create an emulator with API $min_api or newer in Android Studio's Device Manager, and start it"
     fi
   fi
 fi

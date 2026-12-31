@@ -56,7 +56,7 @@ Test data is built with builders (`buildBackup`, `buildIngredient`, `buildSuppli
 
 - **Node.js 22** (`nvm use` picks it up from `.nvmrc`)
 - **Android SDK** with `platform-tools`, `build-tools` and an emulator image with API 33 or newer (the app's minimum). Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
-- **Java 17** or newer. Appium uses it to check the APK's signature, and Allure to generate the report.
+- **A Java runtime.** Appium uses it to check the APK's signature, and Allure to generate the report.
 
 ### Setup
 

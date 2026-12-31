@@ -52,6 +52,10 @@ Test data is built with builders (`buildBackup`, `buildIngredient`, `buildSuppli
 
 ## Running locally
 
+**Only want to see results?** You don't need to run anything: the [published Allure reports](https://tenthousandrpm.github.io/automation-ui-appium-typescript/) show the latest CI runs.
+
+To run the tests yourself, you need an Android emulator (or a device) and a debug APK of ChefPlanner. The app's source is private, but the setup below downloads a public APK, so you don't need access to it or a GitHub login.
+
 ### Prerequisites
 
 - **Node.js 22** (`nvm use` picks it up from `.nvmrc`)
@@ -66,7 +70,7 @@ Test data is built with builders (`buildBackup`, `buildIngredient`, `buildSuppli
 
 It installs the dependencies, creates `.env` (the defaults work for a local emulator) and downloads the app to `app/`. Then it checks the prerequisites above and whether a device or emulator is running, and says how to fix whatever is missing. You can run it again at any time: it keeps your `.env` and APK.
 
-The app's source is private, but its debug APK is public, so no GitHub login is needed. The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. To replace the APK you have with that one, run `npm run apk:download`.
+The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. To replace the APK you have with that one, run `npm run apk:download`.
 
 To test your own build of the app, copy it to `app/chefplanner-debug.apk` instead. It has to be a *debug* build, because exporting backups reads the app's private storage with `adb run-as`, which Android only allows on debuggable apps.
 

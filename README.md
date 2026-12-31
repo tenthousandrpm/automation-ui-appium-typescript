@@ -37,6 +37,8 @@ src/
 docs/
 └── selector-strategy.md
 scripts/
+├── setup.sh                 Prepares a fresh clone and checks what's missing
+├── download-apk.sh          Downloads the app under test
 └── build-report-index.mjs   Builds the GitHub Pages report index
 ```
 
@@ -53,17 +55,18 @@ Test data is built with builders (`buildBackup`, `buildIngredient`, `buildSuppli
 ### Prerequisites
 
 - **Node.js 22** (`nvm use` picks it up from `.nvmrc`)
-- **Android SDK** with `platform-tools` and an emulator image with API 33 or newer (the app's minimum). Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
-- **A Java runtime**, only needed to generate the Allure report
-- **The ChefPlanner debug APK.** The app's source is private, but the APK is public: `npm run apk:download` in the setup below fetches it, no GitHub login needed. The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. You can also download it from that page and save it as `app/chefplanner-debug.apk`.
+- **Android SDK** with `platform-tools`, `build-tools` and an emulator image with API 33 or newer (the app's minimum). Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
+- **A Java runtime.** Appium uses it to check the APK's signature, and Allure to generate the report.
 
 ### Setup
 
 ```bash
-npm ci
-cp .env.example .env    # defaults work for a local emulator
-npm run apk:download    # saves the public APK to app/ (gitignored)
+./scripts/setup.sh
 ```
+
+It installs the dependencies, creates `.env` (the defaults work for a local emulator) and downloads the app to `app/`. Then it checks the prerequisites above and whether a device or emulator is running, and says how to fix whatever is missing. You can run it again at any time: it keeps your `.env` and APK.
+
+The app's source is private, but its debug APK is public, so no GitHub login is needed. The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. To replace the APK you have with that one, run `npm run apk:download`.
 
 To test your own build of the app, copy it to `app/chefplanner-debug.apk` instead. It has to be a *debug* build, because exporting backups reads the app's private storage with `adb run-as`, which Android only allows on debuggable apps.
 

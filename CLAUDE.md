@@ -6,6 +6,7 @@ App text and domain names are Spanish (Pedido, Histórico, Catálogo, Proveedor.
 Spanish domain nouns, English verbs (e.g. `addIngredient`, `ProveedoresScreen`).
 
 ## Commands
+- `./scripts/setup.sh` prepares a fresh clone and lists what's missing (safe to re-run)
 - `npm run test:smoke` / `test:regression` / `test:e2e`
 - One spec: `npx wdio run wdio.conf.ts --spec src/specs/smoke/pedido.smoke.spec.ts`
 - Typecheck: `npx tsc --noEmit` (wdio does not type-check; run this after every change)

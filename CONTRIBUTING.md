@@ -121,7 +121,7 @@ People without access to the chefplanner repo, and CI when it can't get the newe
    ```bash
    gh release create chefplanner-v<version>-<commit> chefplanner-debug.apk --title "ChefPlanner <version> (<commit>)"
    ```
-4. **Update** `PUBLIC_TAG` and `PUBLIC_SHA256` in `scripts/download-apk.sh`, and the build linked in the README's prerequisites.
+4. **Update** `PUBLIC_TAG` and `PUBLIC_SHA256` in `scripts/download-apk.sh`, and the build linked in the README's setup section.
 
 ## Commits
 

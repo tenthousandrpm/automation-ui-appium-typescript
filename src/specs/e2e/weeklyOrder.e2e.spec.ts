@@ -41,6 +41,10 @@ describe('[E2E] Weekly Order Workflow', () => {
     // The app takes the order week from the device clock, so both orders land in the
     // same real week. That still covers rotation, which keys on each supplier's last
     // confirmed use (a timestamp), not on the week label.
+    //
+    // Two full orders and an export take 49-58s in CI and up to 78s on a busy machine, so
+    // the default 60s limit is too short. The limit is chained on it() because WDIO reads
+    // it before the body runs, so this.timeout() inside the test would not extend it.
     it('[E02] @e2e should rotate suppliers across two consecutive weekly orders', async () => {
         AllureReporter.addStory('Rotación de proveedores entre pedidos semanales');
 
@@ -88,5 +92,5 @@ describe('[E2E] Weekly Order Workflow', () => {
             { pedido: pedido2.id, proveedor: MERCAFRESH.id },
             { pedido: pedido2.id, proveedor: CARNES.id },
         ].sort((a, b) => a.pedido - b.pedido || a.proveedor - b.proveedor));
-    });
+    }).timeout(180_000);
 });

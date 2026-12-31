@@ -33,7 +33,7 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # The test job can fail before any test runs (e.g. no APK artifact), leaving
+      # The test job can fail before any test runs (e.g. APK download failed), leaving
       # nothing to download. Skip the rest instead of failing a second job.
       - name: Download Allure results
         id: results

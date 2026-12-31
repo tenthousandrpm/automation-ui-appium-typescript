@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Puts the ChefPlanner debug APK at app/chefplanner-debug.apk.
 #
-# With GH_TOKEN set (CI: fine-grained token, Actions: read on chefplanner) it takes the
-# newest build from chefplanner's main. Without it, or when no build can be fetched, it
-# takes the public APK, so expired artifacts and PRs from forks don't stop the tests.
+# With CHEFPLANNER_ARTIFACTS_TOKEN set (CI: fine-grained token, Actions: read on chefplanner)
+# it takes the newest build from chefplanner's main. Without it, or when no build can be
+# fetched, it takes the public APK, so expired artifacts and PRs from forks don't stop the
+# tests. It ignores GH_TOKEN, which developers may have set for other reasons.
 set -euo pipefail
 
 # The public APK. To publish another one, see "Publishing a new public APK" in CONTRIBUTING.md.
@@ -21,6 +22,7 @@ trap 'rm -rf "$tmp"' EXIT
 # Called from an `if`, where bash ignores `set -e`, so each step needs its own check.
 download_newest() {
   local run_id
+  export GH_TOKEN="$CHEFPLANNER_ARTIFACTS_TOKEN"
   # Artifacts expire after 7 days, so look for the newest unexpired one rather than the newest run.
   run_id=$(gh api "repos/$APP_REPO/actions/artifacts?name=$APK&per_page=100" \
     --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id // empty') || return 1
@@ -44,7 +46,7 @@ download_public() {
   echo "Using the public APK, $PUBLIC_TAG"
 }
 
-if [ -z "${GH_TOKEN:-}" ]; then
+if [ -z "${CHEFPLANNER_ARTIFACTS_TOKEN:-}" ]; then
   download_public
 elif ! download_newest; then
   # Shown on the workflow run's page, so a green run doesn't hide that it tested an older build.

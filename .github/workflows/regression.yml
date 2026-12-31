@@ -30,7 +30,7 @@ jobs:
       # with Actions: read on chefplanner. PRs from forks don't get it and use the public APK.
       - name: Download ChefPlanner APK
         env:
-          GH_TOKEN: ${{ secrets.CHEFPLANNER_ARTIFACTS_TOKEN }}
+          CHEFPLANNER_ARTIFACTS_TOKEN: ${{ secrets.CHEFPLANNER_ARTIFACTS_TOKEN }}
         run: ./scripts/download-apk.sh
 
       - name: Enable KVM

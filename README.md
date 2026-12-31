@@ -53,7 +53,7 @@ Test data is built with builders (`buildBackup`, `buildIngredient`, `buildSuppli
 ### Prerequisites
 
 - **Node.js 22** (`nvm use` picks it up from `.nvmrc`)
-- **Android SDK** with `platform-tools` and an emulator image. Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
+- **Android SDK** with `platform-tools` and an emulator image with API 33 or newer (the app's minimum). Set `ANDROID_HOME` (it defaults to `~/Android/Sdk`).
 - **A Java runtime**, only needed to generate the Allure report
 - **The ChefPlanner debug APK.** The app's source is private, but the APK is public: `npm run apk:download` in the setup below fetches it, no GitHub login needed. The tests expect **[ChefPlanner 1.0, build `9266f3e`](https://github.com/tenthousandrpm/automation-ui-appium-typescript/releases/tag/chefplanner-v1.0-9266f3e)**. You can also download it from that page and save it as `app/chefplanner-debug.apk`.
 

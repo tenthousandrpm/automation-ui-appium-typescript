@@ -74,11 +74,11 @@ jobs:
             rm -rf site
             if git ls-remote --exit-code --heads "$remote" gh-pages >/dev/null; then
               git clone --quiet --depth 1 --branch gh-pages "$remote" site
-              base=$(git -C site rev-parse HEAD)
+              expected=$(git -C site rev-parse HEAD)
             else
               git init --quiet -b gh-pages site
               git -C site remote add origin "$remote"
-              base="" # an empty lease means "the branch must not exist yet"
+              expected="" # an empty lease means "the branch must not exist yet"
             fi
 
             rm -rf "site/reports/$REPORT_DIR"
@@ -94,9 +94,9 @@ jobs:
             node scripts/build-report-index.mjs site 10
 
             git -C site add -A
-            # commit-tree without -p makes a commit with no parent.
+            # No -p: the commit has no parent, so earlier reports drop out of the history.
             commit=$(git -C site commit-tree -m "report: $REPORT_DIR ($RESULT)" "$(git -C site write-tree)")
-            if git -C site push --quiet --force-with-lease="gh-pages:$base" origin "$commit:refs/heads/gh-pages"; then
+            if git -C site push --quiet --force-with-lease="gh-pages:$expected" origin "$commit:refs/heads/gh-pages"; then
               echo "Published on attempt $attempt"
               echo "Allure report: $PAGES_URL/reports/$REPORT_DIR/" >> "$GITHUB_STEP_SUMMARY"
               exit 0

@@ -60,3 +60,13 @@ specs → flows → screens. Each layer only calls the one below it.
 - Allure: `addSuite`/`addFeature` in `before()`, `addStory` in each test.
 - Conventional commits (`feat:`, `test:`, `fix:`, `refactor:`, `ci:`, `docs:`, `chore:`; see CONTRIBUTING.md), one feature branch per PR into main.
 - Comments explain *why* (Compose/UiAutomator quirks), not what the code does.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked in GitHub Issues, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

@@ -111,6 +111,18 @@ If the tags you need don't exist yet, add them to the app first.
 4. **Decide where it runs in CI.** Either add `npm run test:<suite>` to an existing workflow's emulator step (see how E2E shares the regression job), or create a workflow modeled on `smoke.yml`. A new workflow should end with a `publish-report` job so its report reaches GitHub Pages.
 5. **Document it** in the README's "Test suites" table.
 
+## Publishing a new public APK
+
+People without access to the chefplanner repo, and CI when it can't get the newest build, use a fixed APK published as a release in this repo. Publish a new one when the tests start to need a newer app.
+
+1. **Download the build** from chefplanner's `build-apk` workflow (`main` branch), and run all three suites against it.
+2. **Check it for secrets and private data.** Anyone can download and decompile it, and it can't be taken back.
+3. **Create the release.** The app's version name rarely changes, so the tag also has the chefplanner commit. Never replace the APK of an existing release: older commits of this repo check its checksum.
+   ```bash
+   gh release create chefplanner-v<version>-<commit> chefplanner-debug.apk --title "ChefPlanner <version> (<commit>)"
+   ```
+4. **Update** `PUBLIC_TAG` and `PUBLIC_SHA256` in `scripts/download-apk.sh`, and the build linked in the README's prerequisites.
+
 ## Commits
 
 This repo uses [Conventional Commits](https://www.conventionalcommits.org/): `<type>: <summary>`, in the imperative and lower case, with no trailing period.

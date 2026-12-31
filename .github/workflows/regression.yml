@@ -25,21 +25,13 @@ jobs:
 
       - run: npm ci
 
-      # Same download as smoke.yml: newest unexpired APK artifact from chefplanner's main,
-      # read with a fine-grained token because GITHUB_TOKEN can't see another repo.
+      # Newest build from the private chefplanner repo, or the public APK if there is none.
+      # GITHUB_TOKEN can't read another repo's artifacts, so this uses a fine-grained token
+      # with Actions: read on chefplanner. PRs from forks don't get it and use the public APK.
       - name: Download ChefPlanner APK
         env:
           GH_TOKEN: ${{ secrets.CHEFPLANNER_ARTIFACTS_TOKEN }}
-        run: |
-          run_id=$(gh api 'repos/tenthousandrpm/chefplanner/actions/artifacts?name=chefplanner-debug.apk&per_page=100' \
-            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id // empty')
-          if [ -z "$run_id" ]; then
-            echo "::error::No unexpired chefplanner-debug.apk artifact on chefplanner main. Run build-apk there (Actions > build-apk > Run workflow) and retry."
-            exit 1
-          fi
-          echo "Using APK from chefplanner run $run_id"
-          gh run download "$run_id" -R tenthousandrpm/chefplanner -n chefplanner-debug.apk -D app
-          ls -la app/
+        run: ./scripts/download-apk.sh
 
       - name: Enable KVM
         run: |
